@@ -6,7 +6,6 @@
   <header class="article__header">
     <time datetime="<%= @paper.date.iso8601 %>"><%= @paper.date.strftime("%Y-%m-%d") %></time>
     <h1><%= @paper.title %></h1>
-    <% if @paper.authors.any? %><p class="authors"><%= @paper.authors.join(", ") %></p><% end %>
     <%= render "articles/tags", tags: @paper.tags %>
   </header>
 

@@ -70,7 +70,6 @@ time { color: var(--muted); font-size: .875rem; }
 
 section + section { margin-top: 3rem; }
 
-.authors { margin: .25rem 0; color: var(--muted); }
 
 .paper__abstract { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px; padding: .5rem 1.25rem; }
 .paper__abstract h2 { font-size: 1rem; margin: .5rem 0 0; }
