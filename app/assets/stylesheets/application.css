@@ -37,6 +37,8 @@ a:hover { text-decoration: underline; }
 .site-nav { display: flex; gap: 1.25rem; }
 .site-title { color: var(--text); font-weight: 700; font-size: 1.2rem; }
 .site-footer { border-top: 1px solid var(--border); margin-top: 4rem; padding: 1.5rem 0; color: var(--muted); font-size: .875rem; }
+.site-footer .container { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.social-links { display: flex; gap: 1rem; }
 
 .page-title { font-size: 1.5rem; }
 

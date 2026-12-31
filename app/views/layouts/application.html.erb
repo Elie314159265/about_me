@@ -2,10 +2,10 @@
 <html lang="ja">
   <head>
     <meta charset="utf-8">
-    <title><%= [ content_for(:title), "Satoru Yabushita Dev" ].compact.join(" | ") %></title>
+    <title><%= [ content_for(:title), "Articles" ].compact.join(" | ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="description" content="<%= content_for(:description) || "Satoru Yabushita の技術記事" %>">
-    <meta name="application-name" content="Satoru Yabushita Dev">
+    <meta name="description" content="<%= content_for(:description) || "技術記事" %>">
+    <meta name="application-name" content="Articles">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -29,7 +29,7 @@
   <body>
     <header class="site-header">
       <div class="container">
-        <%= link_to "Satoru Yabushita Dev", root_path, class: "site-title" %>
+        <%= link_to "Articles", root_path, class: "site-title" %>
         <nav class="site-nav">
           <%= link_to "記事", articles_path %>
         </nav>
@@ -41,7 +41,14 @@
     </main>
 
     <footer class="site-footer">
-      <div class="container">&copy; <%= Date.current.year %> Satoru Yabushita</div>
+      <div class="container">
+        <span>&copy; <%= Date.current.year %> Satoru Yabushita</span>
+        <nav class="social-links">
+          <% ApplicationHelper::SOCIAL_LINKS.each do |name, url| %>
+            <%= link_to name, url, target: "_blank", rel: "noopener me" %>
+          <% end %>
+        </nav>
+      </div>
     </footer>
   </body>
 </html>
