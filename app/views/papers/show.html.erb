@@ -1,33 +1,22 @@
 <% content_for :title, @paper.title %>
 <% content_for :description, @paper.abstract&.truncate(160) %>
 <% pdf_url = "#{root_path}papers/#{@paper.pdf_filename}" %>
+<%= render "categories/breadcrumb", category: @paper.category %>
 
-<article class="paper">
-  <header class="article__header">
-    <time datetime="<%= @paper.date.iso8601 %>"><%= @paper.date.strftime("%Y-%m-%d") %></time>
-    <h1><%= @paper.title %></h1>
-    <%= render "articles/tags", tags: @paper.tags %>
-  </header>
+<article>
+  <h1><%= @paper.title %></h1>
+  <p><%= @paper.date.iso8601 %></p>
 
   <% if @paper.abstract.present? %>
-    <section class="paper__abstract math">
-      <h2>Abstract</h2>
-      <p><%= @paper.abstract %></p>
-    </section>
+    <blockquote class="math"><b>Abstract:</b> <%= @paper.abstract %></blockquote>
   <% end %>
 
   <% if @paper.pdf_built? %>
-    <p class="paper__actions">
-      <%= link_to "PDF をダウンロード", pdf_url, class: "button", download: @paper.pdf_filename %>
-      <%= link_to "新しいタブで開く", pdf_url, target: "_blank", rel: "noopener" %>
-    </p>
-
-    <object class="paper__pdf" data="<%= pdf_url %>" type="application/pdf">
-      <p>このブラウザでは PDF を埋め込み表示できません。<%= link_to "PDF を開く", pdf_url %></p>
+    <p><%= link_to "Download PDF", pdf_url, download: @paper.pdf_filename %> | <%= link_to "View PDF", pdf_url %></p>
+    <object data="<%= pdf_url %>" type="application/pdf" width="100%" height="800">
+      <p><%= link_to "PDF を開く", pdf_url %></p>
     </object>
   <% else %>
-    <p class="notice">PDF がまだビルドされていません。<code>bin/rails papers:build</code> を実行してください。</p>
+    <p>PDF がまだビルドされていません。<code>bin/rails papers:build</code> を実行してください。</p>
   <% end %>
-
-  <p class="back"><%= link_to "← 記事一覧へ", root_path %></p>
 </article>

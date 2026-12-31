@@ -2,6 +2,13 @@
 
 Rails で作った技術ブログ。静的 HTML に書き出して GitHub Pages で公開する。
 
+## 分類
+
+`config/categories.yml` に分野（Mathematics, Computer Science,
+Electrical Engineering and Systems Science）と、その下の分類（例: `eess.SY` Systems and Control）を定義している。
+扱う分野だけを載せているので、分類を増やすときはここにコードと名前を足す。
+記事はどれか 1 つの分類コードを `category` に書く。トップページは分野ごとの分類一覧で、記事のある分類がリンクになる。
+
 ## 記事を書く
 
 `content/articles/<slug>.md` を作る。URL は `/articles/<slug>/` になる。
@@ -11,7 +18,7 @@ Rails で作った技術ブログ。静的 HTML に書き出して GitHub Pages 
 title: 記事タイトル
 date: 2027-01-01
 description: 一覧に出す概要（任意）
-tags: [rails, control]
+category: eess.SY   # 分類コード（config/categories.yml）
 draft: true   # 任意。true の間は開発環境でだけ表示され、公開されない
 ---
 
@@ -20,12 +27,12 @@ draft: true   # 任意。true の間は開発環境でだけ表示され、公�
 
 ## LaTeX で記事を書く（PDF 付き）
 
-`content/papers/<slug>/` に LaTeX 一式を置く。Markdown の記事と同じ一覧に「PDF」ラベル付きで並ぶ。
+`content/papers/<slug>/` に LaTeX 一式を置く。Markdown の記事と同じ分類の一覧に [pdf] 付きで並ぶ。
 URL は `/papers/<slug>/`、PDF は `/papers/<slug>.pdf` になる。
 
 ```
 content/papers/<slug>/
-  paper.yml       # title, date, authors, tags, draft（abstract は省略すると main.tex から取る）
+  paper.yml       # title, date, authors, category, draft（abstract は省略すると main.tex から取る）
   main.tex        # LuaLaTeX（ltjsarticle）で latexmk がコンパイルする
   references.bib
   latexmkrc       # 任意。置くとエンジンなどの設定を上書きできる（例: upLaTeX にしたいとき）

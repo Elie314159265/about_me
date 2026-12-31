@@ -14,7 +14,9 @@ namespace :static do
     output = Rails.root.join(ENV.fetch("OUTPUT_DIR", "_site"))
     base_path = ENV.fetch("RAILS_RELATIVE_URL_ROOT", "").chomp("/")
     app = Rails.application
-    app.routes.default_url_options[:script_name] = base_path
+    # Each page is written as <path>/index.html. Linking to <path>/ serves that
+    # file directly, also for paths with a dot such as /categories/eess.SY/.
+    app.routes.default_url_options.merge!(script_name: base_path, trailing_slash: true)
 
     FileUtils.rm_rf(output)
     FileUtils.mkdir_p(output)
@@ -23,7 +25,8 @@ namespace :static do
     papers = Paper.all(include_drafts: false)
     papers.each { |paper| raise "#{paper.slug}: PDF was not built" unless paper.pdf_built? }
 
-    paths = [ "/", "/articles" ] +
+    paths = [ "/" ] +
+      Category.all.select { |category| category.entries.any? }.map { |category| "/categories/#{category.code}" } +
       papers.map { |paper| "/papers/#{paper.slug}" } +
       Article.all(include_drafts: false).map { |article| "/articles/#{article.slug}" }
     paths.each do |path|

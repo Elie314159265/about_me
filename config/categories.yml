@@ -1,0 +1,9 @@
+# Subject groups and their categories. Each article names one category code (e.g. eess.SY)
+# in its metadata; the code is used in URLs, the name is what pages show.
+Mathematics:
+  math.OC: Optimization and Control
+  math.DS: Dynamical Systems
+Computer Science:
+  cs.RO: Robotics
+Electrical Engineering and Systems Science:
+  eess.SY: Systems and Control

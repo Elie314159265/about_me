@@ -1,8 +1,0 @@
-<% content_for :title, "記事" if current_page?(articles_path) %>
-<h1 class="page-title">記事</h1>
-
-<% if @entries.empty? %>
-  <p>まだ記事がありません。</p>
-<% else %>
-  <ul class="article-list"><%= render @entries %></ul>
-<% end %>

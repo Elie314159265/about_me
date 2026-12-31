@@ -5,12 +5,8 @@
     <title><%= [ content_for(:title), "Articles" ].compact.join(" | ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="<%= content_for(:description) || "技術記事" %>">
-    <meta name="application-name" content="Articles">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
-    <%= yield :head %>
-
     <link rel="icon" href="<%= root_path %>pictures/home/icon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="<%= root_path %>pictures/home/icon-180.png" sizes="180x180">
 
@@ -26,28 +22,15 @@
   </head>
 
   <body>
-    <header class="site-header">
-      <div class="container">
-        <%= link_to "Articles", root_path, class: "site-title" %>
-        <nav class="site-nav">
-          <%= link_to "記事", articles_path %>
-        </nav>
-      </div>
-    </header>
-
-    <main class="container">
-      <%= yield %>
-    </main>
-
-    <footer class="site-footer">
-      <div class="container">
-        <span>&copy; <%= Date.current.year %> Satoru Yabushita</span>
-        <nav class="social-links">
-          <% ApplicationHelper::SOCIAL_LINKS.each do |name, url| %>
-            <%= link_to name, url, target: "_blank", rel: "noopener me" %>
-          <% end %>
-        </nav>
-      </div>
+    <header><%= link_to "Articles", root_path %></header>
+    <hr>
+    <main><%= yield %></main>
+    <hr>
+    <footer>
+      &copy; <%= Date.current.year %> Satoru Yabushita
+      <% ApplicationHelper::SOCIAL_LINKS.each do |name, url| %>
+        | <%= link_to name, url, rel: "me" %>
+      <% end %>
     </footer>
   </body>
 </html>

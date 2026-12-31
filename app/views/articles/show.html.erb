@@ -1,16 +1,9 @@
 <% content_for :title, @article.title %>
 <% content_for :description, @article.description %>
+<%= render "categories/breadcrumb", category: @article.category %>
 
-<article class="article">
-  <header class="article__header">
-    <time datetime="<%= @article.date.iso8601 %>"><%= @article.date.strftime("%Y-%m-%d") %></time>
-    <h1><%= @article.title %></h1>
-    <%= render "tags", tags: @article.tags %>
-  </header>
-
-  <div class="article__body">
-    <%= article_body(@article) %>
-  </div>
-
-  <p class="back"><%= link_to "← 記事一覧へ", root_path %></p>
+<article>
+  <h1><%= @article.title %></h1>
+  <p><%= @article.date.iso8601 %></p>
+  <div class="article__body"><%= article_body(@article) %></div>
 </article>

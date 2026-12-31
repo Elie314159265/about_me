@@ -1,0 +1,10 @@
+<% content_for :title, @category.name %>
+<%= render "categories/breadcrumb", category: @category %>
+<h1><%= @category.name %></h1>
+
+<% entries = @category.entries %>
+<% if entries.empty? %>
+  <p>まだ記事がありません。</p>
+<% else %>
+  <ol><%= render entries %></ol>
+<% end %>
