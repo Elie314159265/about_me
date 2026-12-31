@@ -1,0 +1,67 @@
+\documentclass[a4paper,11pt]{ltjsarticle}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{補題}
+\newtheorem{proposition}[theorem]{命題}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定義}
+\newtheorem{assumption}{仮定}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注意}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\hth}{\hat{\theta}}
+\newcommand{\tth}{\tilde{\theta}}
+
+\title{Tuning Function・Passive・Swapping 各方式の性能と性質の比較}
+\author{Satoru Yabushita}
+\date{2027年1月1日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% ここに書いた概要が Web ページの Abstract にも表示される（$...$ の数式も可）。
+パラメトリック strict-feedback 系に対する適応バックステッピング設計のうち，
+tuning function 方式と，passive 同定器・swapping 同定器を用いるモジュラ方式の
+性能と性質を比較する。
+\end{abstract}
+
+\section{はじめに}
+% TODO
+
+\section{問題設定}
+次のパラメトリック strict-feedback 系を考える\cite{krstic1995}。
+\begin{align}
+  \dot{x}_i &= x_{i+1} + \varphi_i(x_1,\dots,x_i)^\top \theta, \quad i = 1,\dots,n-1, \\
+  \dot{x}_n &= \beta(x)\, u + \varphi_n(x)^\top \theta, \label{eq:plant}
+\end{align}
+ここで $\theta \in \R^p$ は未知定数パラメータである。
+
+\section{Tuning Function 方式}
+% TODO
+
+\section{モジュラ方式}
+\subsection{Passive 同定器}
+% TODO
+\subsection{Swapping 同定器}
+% TODO
+
+\section{性能と性質の比較}
+% TODO
+
+\section{数値例}
+% TODO
+
+\section{おわりに}
+% TODO
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

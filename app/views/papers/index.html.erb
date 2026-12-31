@@ -1,0 +1,8 @@
+<% content_for :title, "論文" %>
+<h1 class="page-title">論文</h1>
+
+<% if @papers.empty? %>
+  <p>まだ論文がありません。</p>
+<% else %>
+  <ul class="article-list"><%= render partial: "papers/paper", collection: @papers %></ul>
+<% end %>

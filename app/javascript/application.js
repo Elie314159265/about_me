@@ -2,17 +2,25 @@
 import "@hotwired/turbo-rails"
 import "controllers"
 
-// 記事本文の数式とコードを描画する（Turbo のページ遷移ごとに実行）
-document.addEventListener("turbo:load", () => {
-  const body = document.querySelector(".article__body")
-  if (!body) return
+const mathDelimiters = [
+  { left: "\\[", right: "\\]", display: true },
+  { left: "\\(", right: "\\)", display: false },
+]
 
-  window.renderMathInElement?.(body, {
-    delimiters: [
-      { left: "\\[", right: "\\]", display: true },
-      { left: "\\(", right: "\\)", display: false },
-    ],
-    throwOnError: false,
+// LaTeX をそのまま書く論文の概要では $...$ と $$...$$ も数式にする
+const latexDelimiters = [
+  { left: "$$", right: "$$", display: true },
+  { left: "$", right: "$", display: false },
+  ...mathDelimiters,
+]
+
+// 数式とコードを描画する（Turbo のページ遷移ごとに実行）
+document.addEventListener("turbo:load", () => {
+  document.querySelectorAll(".article__body").forEach((body) => {
+    window.renderMathInElement?.(body, { delimiters: mathDelimiters, throwOnError: false })
+    body.querySelectorAll("pre code").forEach((el) => window.hljs?.highlightElement(el))
   })
-  body.querySelectorAll("pre code").forEach((el) => window.hljs?.highlightElement(el))
+  document.querySelectorAll(".math").forEach((el) => {
+    window.renderMathInElement?.(el, { delimiters: latexDelimiters, throwOnError: false })
+  })
 })

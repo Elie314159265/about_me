@@ -128,3 +128,30 @@ jobs:
           name: screenshots
           path: ${{ github.workspace }}/tmp/screenshots
           if-no-files-found: ignore
+
+  papers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install TeX Live (LuaLaTeX + Japanese)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y latexmk texlive-luatex texlive-lang-japanese texlive-latex-extra texlive-science
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Compile papers (drafts included)
+        env:
+          RAILS_ENV: development
+        run: bin/rails papers:build
+
+      - name: Keep PDFs
+        uses: actions/upload-artifact@v7
+        with:
+          name: papers
+          path: public/papers/*.pdf

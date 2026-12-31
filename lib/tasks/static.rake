@@ -2,13 +2,15 @@
 #
 #   RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile static:build
 #
+# It compiles the papers first (papers:build), so LaTeX must be installed.
+#
 # RAILS_RELATIVE_URL_ROOT sets the URL prefix the site is served under: "/about_me"
 # for https://<user>.github.io/about_me/, unset for a custom domain. Rails reads it
 # at boot, so set it in the environment, not as a rake argument.
 # OUTPUT_DIR sets the output directory (default: _site).
 namespace :static do
   desc "Render every page to static HTML in OUTPUT_DIR (default: _site)"
-  task build: :environment do
+  task build: [ :environment, "papers:build" ] do
     output = Rails.root.join(ENV.fetch("OUTPUT_DIR", "_site"))
     base_path = ENV.fetch("RAILS_RELATIVE_URL_ROOT", "").chomp("/")
     app = Rails.application
@@ -18,7 +20,12 @@ namespace :static do
     FileUtils.mkdir_p(output)
     FileUtils.cp_r("#{Rails.public_path}/.", output)
 
-    paths = [ "/" ] + Article.all(include_drafts: false).map { |article| "/articles/#{article.slug}" }
+    papers = Paper.all(include_drafts: false)
+    papers.each { |paper| raise "#{paper.slug}: PDF was not built" unless paper.pdf_built? }
+
+    paths = [ "/", "/papers", "/articles" ] +
+      papers.map { |paper| "/papers/#{paper.slug}" } +
+      Article.all(include_drafts: false).map { |article| "/articles/#{article.slug}" }
     paths.each do |path|
       status, _headers, body = app.call(
         Rack::MockRequest.env_for("https://localhost#{path}", "SCRIPT_NAME" => base_path, "PATH_INFO" => path)

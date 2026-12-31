@@ -1,0 +1,6 @@
+title: Tuning Function・Passive・Swapping 各方式の性能と性質の比較
+date: 2027-01-01
+authors: [Satoru Yabushita]
+# abstract: を省略すると main.tex の abstract 環境から取る
+tags: [adaptive-control, backstepping]
+draft: true # 書き上がったら false にすると公開される
