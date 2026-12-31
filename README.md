@@ -1,15 +1,15 @@
-# Satoru Yabushita Dev
+# Overview
 
 Rails で作った技術ブログ。静的 HTML に書き出して GitHub Pages で公開する。
 
-## 分類
+## Categories
 
 `config/categories.yml` に分野（Mathematics, Computer Science,
 Electrical Engineering and Systems Science）と、その下の分類（例: `eess.SY` Systems and Control）を定義している。
 扱う分野だけを載せているので、分類を増やすときはここにコードと名前を足す。
 記事はどれか 1 つの分類コードを `category` に書く。トップページは分野ごとの分類一覧で、記事のある分類がリンクになる。
 
-## 記事を書く
+## Write Article
 
 `content/articles/<slug>.md` を作る。URL は `/articles/<slug>/` になる。
 
@@ -25,7 +25,7 @@ draft: true   # 任意。true の間は開発環境でだけ表示され、公�
 本文（GitHub Flavored Markdown）。数式は $$x^2$$（インライン）や、前後に空行を入れた $$ ... $$（ブロック）で書ける。
 ```
 
-## LaTeX で記事を書く（PDF 付き）
+## How to write article using LaTex (including PDF file)
 
 `content/papers/<slug>/` に LaTeX 一式を置く。Markdown の記事と同じ分類の一覧に [pdf] 付きで並ぶ。
 URL は `/papers/<slug>/`、PDF は `/papers/<slug>.pdf` になる。
@@ -44,13 +44,13 @@ bin/rails papers:build   # public/papers/<slug>.pdf を作る（開発環境で�
 
 `paper.yml` の `draft: true` を `false` にすると公開される。
 
-## ローカルで確認
+## Confirm pages and pdf on your computer
 
 ```sh
 bin/rails server   # http://localhost:3000 （下書きも表示される）
 ```
 
-## 静的サイトのビルド
+## Build static pages
 
 LaTeX の記事の PDF もこのときにビルドされる（LaTeX が必要）。
 
@@ -59,7 +59,7 @@ RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 RAILS_RELATIVE_URL_ROOT=/about_me \
   bin/rails assets:precompile static:build   # _site/ に出力
 ```
 
-## 公開
+## Publish
 
-`main` に push すると `.github/workflows/pages.yml` がビルドして GitHub Pages にデプロイする。
+`main` に マージすると `.github/workflows/pages.yml` がビルドして GitHub Pages にデプロイする。
 リポジトリの Settings → Pages → Source は「GitHub Actions」にしておくこと。
