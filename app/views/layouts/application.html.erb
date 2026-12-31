@@ -31,6 +31,9 @@
       <% ApplicationHelper::SOCIAL_LINKS.each do |name, url| %>
         | <%= link_to name, url, rel: "me" %>
       <% end %>
+      <br>
+      Articles: <%= link_to "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/", rel: "license" %>
+      | Code and simulations: <%= link_to "MIT", "https://github.com/Elie314159265/about_me/blob/main/LICENSE" %>
     </footer>
   </body>
 </html>
