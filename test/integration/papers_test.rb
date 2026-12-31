@@ -31,3 +31,11 @@ class PaperTest < ActiveSupport::TestCase
     assert_no_match "%", paper.abstract
   end
 end
+
+class LayoutTest < ActionDispatch::IntegrationTest
+  # Static hosts may not send a charset header, so the HTML must declare it.
+  test "pages declare UTF-8 in the HTML" do
+    get root_path
+    assert_select "head > meta[charset=utf-8]:first-child"
+  end
+end
