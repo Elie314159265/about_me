@@ -1,4 +1,5 @@
-# A paper is a LaTeX project in content/papers/<slug>/:
+# A paper is an article written in LaTeX, a project in content/papers/<slug>/.
+# It is listed with the Markdown articles as 記事.
 #
 #   content/papers/<slug>/
 #     paper.yml        # metadata (below)
@@ -8,7 +9,7 @@
 #
 # paper.yml:
 #
-#   title: 論文タイトル
+#   title: 記事タイトル
 #   date: 2027-01-01
 #   authors: [Satoru Yabushita]
 #   abstract: 概要（省略すると main.tex の abstract 環境から取る）
@@ -53,6 +54,8 @@ class Paper
   def draft? = @draft
 
   def to_param = slug
+
+  def to_partial_path = "papers/paper"
 
   def directory = DIRECTORY.join(slug)
 

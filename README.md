@@ -18,9 +18,10 @@ draft: true   # 任意。true の間は開発環境でだけ表示され、公�
 本文（GitHub Flavored Markdown）。数式は $$x^2$$（インライン）や、前後に空行を入れた $$ ... $$（ブロック）で書ける。
 ```
 
-## 論文を書く（LaTeX）
+## LaTeX で記事を書く（PDF 付き）
 
-`content/papers/<slug>/` に LaTeX 一式を置く。URL は `/papers/<slug>/`、PDF は `/papers/<slug>.pdf` になる。
+`content/papers/<slug>/` に LaTeX 一式を置く。Markdown の記事と同じ一覧に「PDF」ラベル付きで並ぶ。
+URL は `/papers/<slug>/`、PDF は `/papers/<slug>.pdf` になる。
 
 ```
 content/papers/<slug>/
@@ -44,7 +45,7 @@ bin/rails server   # http://localhost:3000 （下書きも表示される）
 
 ## 静的サイトのビルド
 
-論文の PDF もこのときにビルドされる（LaTeX が必要）。
+LaTeX の記事の PDF もこのときにビルドされる（LaTeX が必要）。
 
 ```sh
 RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 RAILS_RELATIVE_URL_ROOT=/about_me \

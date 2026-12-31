@@ -1,11 +1,12 @@
 require "test_helper"
 
 class PapersTest < ActionDispatch::IntegrationTest
-  test "home and paper index render" do
+  test "published papers are listed with the articles" do
     get root_path
     assert_response :success
-    get papers_path
-    assert_response :success
+    Paper.all(include_drafts: false).each do |paper|
+      assert_select "a[href=?]", paper_path(paper)
+    end
   end
 
   test "every published paper renders" do

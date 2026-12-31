@@ -23,7 +23,7 @@ namespace :static do
     papers = Paper.all(include_drafts: false)
     papers.each { |paper| raise "#{paper.slug}: PDF was not built" unless paper.pdf_built? }
 
-    paths = [ "/", "/papers", "/articles" ] +
+    paths = [ "/", "/articles" ] +
       papers.map { |paper| "/papers/#{paper.slug}" } +
       Article.all(include_drafts: false).map { |article| "/articles/#{article.slug}" }
     paths.each do |path|

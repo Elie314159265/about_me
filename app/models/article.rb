@@ -51,6 +51,8 @@ class Article
 
   def to_param = slug
 
+  def to_partial_path = "articles/article"
+
   def html
     Kramdown::Document.new(body, input: "GFM", hard_wrap: false, syntax_highlighter: nil, math_engine: :mathjax).to_html
   end
