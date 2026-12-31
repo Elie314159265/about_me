@@ -4,7 +4,9 @@ class ArticlesTest < ActionDispatch::IntegrationTest
   test "index lists published articles" do
     get root_path
     assert_response :success
-    assert_select ".article-list__item h2 a", minimum: 1
+    Article.all(include_drafts: false).each do |article|
+      assert_select "a[href=?]", article_path(article)
+    end
   end
 
   test "every published article renders" do
