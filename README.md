@@ -1,13 +1,12 @@
 # Overview
 
-Rails で作った技術ブログ。静的 HTML に書き出して GitHub Pages で公開する。
+主に制御工学関連についての記事をPDF付きで公開しています。
+[Visit site](https://Elie314159265/about_me/)
 
 ## Categories
 
-`config/categories.yml` に分野（Mathematics, Computer Science,
-Electrical Engineering and Systems Science）と、その下の分類（例: `eess.SY` Systems and Control）を定義している。
-扱う分野だけを載せているので、分類を増やすときはここにコードと名前を足す。
-記事はどれか 1 つの分類コードを `category` に書く。トップページは分野ごとの分類一覧で、記事のある分類がリンクになる。
+`config/categories.yml` に分野が定義されています。
+トップページは分野ごとの一覧で、記事のある分類がリンク付きとなります。
 
 ## Write Article
 
@@ -63,3 +62,5 @@ RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 RAILS_RELATIVE_URL_ROOT=/about_me \
 
 `main` に マージすると `.github/workflows/pages.yml` がビルドして GitHub Pages にデプロイする。
 リポジトリの Settings → Pages → Source は「GitHub Actions」にしておくこと。
+
+## License
