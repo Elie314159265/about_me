@@ -1,29 +1,53 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
   <head>
-    <title><%= content_for(:title) || "Satoru Yabushita Dev" %></title>
+    <meta charset="utf-8">
+    <title><%= [ content_for(:title), "Articles" ].compact.join(" | ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Satoru Yabushita Dev">
-    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="<%= content_for(:description) || "技術記事" %>">
+    <meta name="application-name" content="Articles">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+    <link rel="icon" href="<%= root_path %>pictures/home/icon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="<%= root_path %>pictures/home/icon-180.png" sizes="180x180">
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <%# 数式 (KaTeX) とコードハイライト (highlight.js) %>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/styles/github.min.css">
+    <script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js"></script>
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
   <body>
-    <%= yield %>
+    <header class="site-header">
+      <div class="container">
+        <%= link_to "Articles", root_path, class: "site-title" %>
+        <nav class="site-nav">
+          <%= link_to "記事", articles_path %>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <%= yield %>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <span>&copy; <%= Date.current.year %> Satoru Yabushita</span>
+        <nav class="social-links">
+          <% ApplicationHelper::SOCIAL_LINKS.each do |name, url| %>
+            <%= link_to name, url, target: "_blank", rel: "noopener me" %>
+          <% end %>
+        </nav>
+      </div>
+    </footer>
   </body>
 </html>

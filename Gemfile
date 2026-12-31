@@ -40,6 +40,10 @@ gem "thruster", require: false
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 gem "image_processing", "~> 2.3.1"
 
+gem "crass", "~> 1.0.10"
+gem "nokogiri", "~> 1.19.8"
+gem "rubyzip", "~> 3.9.0"
+
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
@@ -64,3 +68,6 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+gem "kramdown", "~> 2.6"
+gem "kramdown-parser-gfm", "~> 1.1"

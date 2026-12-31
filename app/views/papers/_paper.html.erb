@@ -1,0 +1,5 @@
+<li class="article-list__item">
+  <time datetime="<%= paper.date.iso8601 %>"><%= paper.date.strftime("%Y-%m-%d") %></time>
+  <h2><%= link_to paper.title, paper_path(paper) %><span class="label">PDF</span><% if paper.draft? %> <span class="draft">下書き</span><% end %></h2>
+  <%= render "articles/tags", tags: paper.tags %>
+</li>

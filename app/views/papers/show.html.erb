@@ -1,0 +1,33 @@
+<% content_for :title, @paper.title %>
+<% content_for :description, @paper.abstract&.truncate(160) %>
+<% pdf_url = "#{root_path}papers/#{@paper.pdf_filename}" %>
+
+<article class="paper">
+  <header class="article__header">
+    <time datetime="<%= @paper.date.iso8601 %>"><%= @paper.date.strftime("%Y-%m-%d") %></time>
+    <h1><%= @paper.title %></h1>
+    <%= render "articles/tags", tags: @paper.tags %>
+  </header>
+
+  <% if @paper.abstract.present? %>
+    <section class="paper__abstract math">
+      <h2>Abstract</h2>
+      <p><%= @paper.abstract %></p>
+    </section>
+  <% end %>
+
+  <% if @paper.pdf_built? %>
+    <p class="paper__actions">
+      <%= link_to "PDF をダウンロード", pdf_url, class: "button", download: @paper.pdf_filename %>
+      <%= link_to "新しいタブで開く", pdf_url, target: "_blank", rel: "noopener" %>
+    </p>
+
+    <object class="paper__pdf" data="<%= pdf_url %>" type="application/pdf">
+      <p>このブラウザでは PDF を埋め込み表示できません。<%= link_to "PDF を開く", pdf_url %></p>
+    </object>
+  <% else %>
+    <p class="notice">PDF がまだビルドされていません。<code>bin/rails papers:build</code> を実行してください。</p>
+  <% end %>
+
+  <p class="back"><%= link_to "← 記事一覧へ", root_path %></p>
+</article>
