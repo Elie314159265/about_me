@@ -1,0 +1,97 @@
+\documentclass[a4paper,11pt]{ltjsarticle}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{補題}
+\newtheorem{proposition}[theorem]{命題}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定義}
+\newtheorem{assumption}{仮定}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注意}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\hth}{\hat{\theta}}
+\newcommand{\tth}{\tilde{\theta}}
+
+\title{ISS-Controllerの設計と背景}
+\author{Satoru YABUSHITA}
+\date{2027年1月1日}
+
+\begin{document}
+\maketitle
+
+% 1 ページ目の脚注にライセンスを書く（PDF は単体で出回るため）
+\begingroup
+\renewcommand{\thefootnote}{}
+\footnotetext{\copyright\ 2027 Satoru YABUSHITA.
+  This work is licensed under CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/}).
+  Simulation code and results are licensed under the MIT License.}
+\endgroup
+
+\begin{abstract}
+% ここに書いた概要が Web ページの Abstract にも表示される（$...$ の数式も可）。
+線形システムにおいては確実性等価設計によるコントローラを用いても有限時間で状態変数の値が無限大に発散するということは起こらないが, 非線形システムでは確実性等価設計によるコントローラを用いると有限時間で状態変数の値が無限大に発散するという現象が起こりうる. この問題に対処するためにISS(入力状態安定性)に基づくISS-Controllerを用いることで状態変数の有界性を示す. その後, MATLABでシミュレーションを行いISS-Controllerの性能と性質を考察する. 
+\end{abstract}
+
+\section{はじめに}
+線形システムにおいてコントローラの設計で一般的に良く用いられるものとして確実性等価等価に基づくコントローラがある. 例えば以下のような線形システムを考えてみる.
+\begin{align}
+  \dot{x} &= u + x\theta 
+\end{align}
+この場合は u = -x + x\hat{theta} という確実性等価に基づくコントローラを用い, パラメータ推定は標準的な勾配法に基づく更新則 \dot{\hat{theta}} = γex (e = x - \hat{x})を用いることで, 平衡点 x = 0 で漸近安定化可能である. 
+しかしながら非線形システムにおいて, このような確実性等価に基づくコントローラを用いると, 有限時間で状態が発散してしまうという現象が発生する. 例として以下の非線形システムを考える.
+\begin{align}
+	\dot{x} &= u + \varphi(x)^{\mathsf{T}}\theta
+\end{align}
+このとき, 先の線形システムの例のような確実性等価に基づくコントローラとして以下が考えられる.
+\begin{align}
+	u &= -x - \varphi(x)^{\mathsf{T}}\hat{\theta}
+\end{align}
+\hat{theta}は\thetaの推定値である. uシステムの式に代入すると以下が得られる.
+\begin{align}
+	\dot{x} &= -x + \varphi(x)^{\mathsf{T}}\tilde{\theta}
+\end{align}
+\tilde{\theta} = \theta - \hat{\theta} である. そして更新則は以下の正規化されたフィルタ付き勾配法に基づく更新則を用いる. (これは非線形システムの適応設計において使われていた補償器に基づいている[141], [166])
+\begin{align}
+	\dot{\chi} &= -\chi + \varphi(x), \chi(0) = 0
+	\dot{\xi} &= -\xi - \varphi(x)^{\mathsf{T}}\hat{\theta}, \xi(0) = x(0)
+	\dot{\hat{\theta}} = \frac{\chi}{1 + \chi^{\mathsf{T}}\chi}(x - \chi^{\mathsf{T}}\hat{\theta} - \xi)
+\end{align}
+\tilde{\theta} = \theta - \hat{\theta} より両辺をtで部分すると \dot{\tilde{\theta}} = -\dot{\hat{\theta}}が得られる.  よって以下の不等式が得られることが分かる.
+
+
+\section{問題設定}
+次のパラメトリック strict-feedback 系を考える\cite{krstic1995}。
+\begin{align}
+  \dot{x}_i &= x_{i+1} + \varphi_i(x_1,\dots,x_i)^\top \theta, \quad i = 1,\dots,n-1, \\
+  \dot{x}_n &= \beta(x)\, u + \varphi_n(x)^\top \theta, \label{eq:plant}
+\end{align}
+ここで $\theta \in \R^p$ は未知定数パラメータである。
+
+\section{Tuning Function 方式}
+% TODO
+
+\section{モジュラ方式}
+\subsection{Passive 同定器}
+% TODO
+\subsection{Swapping 同定器}
+% TODO
+
+\section{性能と性質の比較}
+% TODO
+
+\section{数値例}
+% TODO
+
+\section{おわりに}
+% TODO
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}
