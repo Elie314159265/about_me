@@ -5,8 +5,8 @@
 #   ---
 #   title: 記事タイトル
 #   date: 2027-01-01
-#   description: 一覧に出す概要（任意）
-#   tags: [rails, control]
+#   description: 概要（任意）
+#   category: eess.SY   # config/categories.yml の分類コード
 #   draft: true   # 任意。true の記事は公開ビルドに含めない
 #   ---
 #
@@ -15,7 +15,7 @@ class Article
   DIRECTORY = Rails.root.join("content/articles")
   FRONT_MATTER = /\A---\s*\n(.*?)\n---\s*\n/m
 
-  attr_reader :slug, :title, :date, :description, :tags, :body
+  attr_reader :slug, :title, :date, :description, :category, :body
 
   class << self
     def all(include_drafts: Rails.env.development?)
@@ -37,12 +37,12 @@ class Article
     end
   end
 
-  def initialize(slug:, title:, date:, body:, description: nil, tags: [], draft: false)
+  def initialize(slug:, title:, date:, category:, body:, description: nil, draft: false)
     @slug = slug
     @title = title
     @date = date.is_a?(Date) ? date : Date.parse(date.to_s)
     @description = description
-    @tags = Array(tags)
+    @category = Category.find(category)
     @draft = draft
     @body = body
   end

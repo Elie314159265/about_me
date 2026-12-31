@@ -9,7 +9,9 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  resources :articles, only: %i[index show]
+  # Category codes contain dots (eess.SY), so they must not be read as a format.
+  resources :categories, only: :show, constraints: { id: %r{[^/]+} }, format: false
+  resources :articles, only: :show
   resources :papers, only: :show
-  root "articles#index"
+  root "categories#index"
 end

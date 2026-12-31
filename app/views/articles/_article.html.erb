@@ -1,6 +1,4 @@
-<li class="article-list__item">
-  <time datetime="<%= article.date.iso8601 %>"><%= article.date.strftime("%Y-%m-%d") %></time>
-  <h2><%= link_to article.title, article_path(article) %><% if article.draft? %> <span class="draft">下書き</span><% end %></h2>
-  <% if article.description.present? %><p><%= article.description %></p><% end %>
-  <%= render "articles/tags", tags: article.tags %>
+<li>
+  <%= link_to article.title, article_path(article) %><% if article.draft? %> [draft]<% end %>
+  <br><%= article.date.iso8601 %><% if article.description.present? %> - <%= article.description %><% end %>
 </li>

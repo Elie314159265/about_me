@@ -1,0 +1,15 @@
+<% @groups.each do |group, categories| %>
+  <h2><%= group %></h2>
+  <ul>
+    <% categories.each do |category| %>
+      <% count = category.entries.size %>
+      <li>
+        <% if count.positive? %>
+          <%= link_to category.name, category_path(category) %> (<%= count %>)
+        <% else %>
+          <%= category.name %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
