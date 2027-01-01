@@ -26,14 +26,6 @@
 \begin{document}
 \maketitle
 
-% 1 ページ目の脚注にライセンスを書く（PDF は単体で出回るため）
-\begingroup
-\renewcommand{\thefootnote}{}
-\footnotetext{\copyright\ 2027 Satoru Yabushita.
-  This work is licensed under CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/}).
-  Simulation code and results are licensed under the MIT License.}
-\endgroup
-
 \begin{abstract}
 % ここに書いた概要が Web ページの Abstract にも表示される（$...$ の数式も可）。
 パラメトリック strict-feedback 系に対する適応バックステッピング設計のうち，
@@ -72,4 +64,11 @@ tuning function 方式と，passive 同定器・swapping 同定器を用いる�
 
 \bibliographystyle{unsrt}
 \bibliography{references}
+
+% 最後のページにライセンスを書く（PDF は単体で出回るため）
+\section*{License}
+{\footnotesize\noindent
+\copyright\ 2027 Satoru Yabushita.
+This work is licensed under CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/}).
+Simulation code and results are licensed under the MIT License.\par}
 \end{document}

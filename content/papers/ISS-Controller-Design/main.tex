@@ -1,0 +1,505 @@
+\documentclass[a4paper,11pt]{ltjsarticle}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{補題}
+\newtheorem{proposition}[theorem]{命題}
+\newtheorem{corollary}[theorem]{系}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定義}
+\newtheorem{assumption}{仮定}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注意}
+
+\renewcommand{\proofname}{証明}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\hth}{\hat{\theta}}
+\newcommand{\tth}{\tilde{\theta}}
+
+\title{ISS-Controllerの背景と設計}
+\author{Satoru YABUSHITA}
+\date{2027年1月1日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% ここに書いた概要が Web ページの Abstract にも表示される（$...$ の数式も可）。
+線形システムでは, 確実性等価設計によるコントローラを用いても有限時間で状態が無限大に発散することはない. しかし非線形システムでは, 確実性等価コントローラと標準的な同定器を組み合わせると, 状態が有限時間で発散することがある. 本記事ではこの現象を簡単な例で確認し, 対処法として入力状態安定性 (ISS) に基づく ISS-Controller の背景と設計法を説明する. 最後に MATLAB によるシミュレーションで, ISS-Controller の性能と性質を考察する.
+\end{abstract}
+
+\section{はじめに}
+\subsection{線形システムにおける確実性等価設計}
+まず, 確実性等価 (certainty equivalence) に基づく設計によって, 線形システムの状態を原点に収束させる例を考える. 次の線形システムを考える.
+\begin{align}
+  \dot{x} &= u + x\theta \label{eq:linear}
+\end{align}
+$\theta$ は未知の定数である. $\theta$ の推定値を $\hth$, 推定誤差を $\tth = \theta - \hth$ とすると, 確実性等価コントローラは
+\begin{align}
+  u &= -x - x\hth \label{eq:linear-ce}
+\end{align}
+となり, 閉ループ系は
+\begin{align}
+  \dot{x} &= -x + x\tth \label{eq:linear-loop}
+\end{align}
+となる. 更新則には次式を用いる.
+\begin{align}
+  \dot{\hth} &= \gamma x^2, \quad \gamma > 0 \label{eq:linear-update}
+\end{align}
+リアプノフ関数を $V = \frac{1}{2}x^2 + \frac{1}{2\gamma}\tth^2$ とすると, $\dot{\tth} = -\dot{\hth}$ より, その時間微分は
+\begin{align}
+  \dot{V} &= -x^2 + x^2\tth - \tth x^2 = -x^2 \le 0
+\end{align}
+となる. よって $x, \tth \in \mathcal{L}_\infty$, $x \in \mathcal{L}_2$ であり, 式\eqref{eq:linear-loop}より $\dot{x} \in \mathcal{L}_\infty$ である. $x \in \mathcal{L}_2 \cap \mathcal{L}_\infty$, $\dot{x} \in \mathcal{L}_\infty$ であるから, Barbalat の補題より, $t \to \infty$ で $x \to 0$ となる.
+
+\subsection{非線形システムにおける有限時間発散}
+次に, 非線形システムを考える.
+\begin{align}
+  \dot{x} &= u + \varphi(x)^\top\theta \label{eq:scalar}
+\end{align}
+$\varphi(x)$ は滑らかな非線形関数のベクトル, $\theta$ は未知の定数パラメータのベクトルである. 先の例と同様に, 確実性等価コントローラは
+\begin{align}
+  u &= -x - \varphi(x)^\top\hth \label{eq:ce}
+\end{align}
+となり, 閉ループ系は
+\begin{align}
+  \dot{x} &= -x + \varphi(x)^\top\tth \label{eq:ce-loop}
+\end{align}
+となる. 同定器には, 適応制御の文献\cite{ioannou1995,sastry1989book}にある標準的な同定器のうち, 次の正規化された勾配法に基づく更新則をもつものを用いる\cite[5.1 節]{krstic1995}. この同定器は, 非線形システムに対する初期の適応設計で用いられた\cite{nam1988,sastry1989linearizable}.
+\begin{align}
+  \dot{\chi} &= -\chi + \varphi(x), & \chi(0) &= 0, \label{eq:chi}\\
+  \dot{\xi} &= -\xi - \varphi(x)^\top\hth, & \xi(0) &= x(0), \label{eq:xi}\\
+  \dot{\hth} &= \frac{\chi}{1 + \chi^\top\chi}\left(x - \chi^\top\hth - \xi\right) \label{eq:update}
+\end{align}
+
+$\hth = \theta$ ならば $x = \chi^\top\hth + \xi$ となる. $\hth \ne \theta$ のとき, $x - \chi^\top\hth - \xi$ は状態の推定誤差を表し,
+\begin{align}
+  x - \chi^\top\hth - \xi &= \chi^\top\tth
+\end{align}
+となる. 更新の速さは係数 $1/(1 + \chi^\top\chi)$ によって正規化されている.
+
+$\dot{\tth} = -\dot{\hth}$ より, 推定誤差は次式に従う.
+\begin{align}
+  \dot{\tth} &= -\frac{\chi\chi^\top}{1 + \chi^\top\chi}\tth \label{eq:tth}
+\end{align}
+次の不等式 $\tth^\top\chi\chi^\top\tth \le \chi^\top\chi\,\tth^\top\tth$ を用いると,
+\begin{align}
+  \frac{d}{dt}\left(\frac{1}{2}\tth^\top\tth\right)
+  = -\frac{\tth^\top\chi\chi^\top\tth}{1 + \chi^\top\chi}
+  \ge -\frac{\chi^\top\chi}{1 + \chi^\top\chi}\tth^\top\tth
+  \ge -\tth^\top\tth \label{eq:tth-ineq}
+\end{align}
+が得られる. これより
+\begin{align}
+  |\tth(t)| &\ge |\tth(0)|e^{-t} \label{eq:tth-lower}
+\end{align}
+となる. したがって, この同定器の収束は高々指数関数的である.
+
+次に, $\theta$ と $\varphi$ をスカラーとし, $\varphi(x) = x^2$ とする. 式\eqref{eq:tth-lower}の等号が成り立つ場合, すなわち
+\begin{align}
+  \tth(t) &= \tth(0)e^{-t} \label{eq:tth-exp}
+\end{align}
+のとき, 閉ループ系\eqref{eq:ce-loop}は
+\begin{align}
+  \dot{x} &= -x + x^2\tth(0)e^{-t} \label{eq:bernoulli}
+\end{align}
+となる. この方程式の解析解は次式で与えられる.
+\begin{align}
+  x(t) &= \frac{2x(0)}{x(0)\tth(0)e^{-t} + \left(2 - x(0)\tth(0)\right)e^{t}} \label{eq:solution}
+\end{align}
+$x(0)\tth(0) > 2$ のとき, この解は有限時間で発散し,
+\begin{align}
+  |x(t)| \to \infty \quad \text{as} \quad t \to \frac{1}{2}\ln\frac{x(0)\tth(0)}{x(0)\tth(0) - 2} \label{eq:escape}
+\end{align}
+となる. 同定器\eqref{eq:chi}--\eqref{eq:update}を用いた場合の発散は, \ref{sec:sim-escape}節のシミュレーションで確かめる.
+
+この不安定性は, $\varphi(x) = x^2$ という非線形性に起因する. $|\varphi(x)| \le k|x|$ のように増大が線形で抑えられる非線形性であれば, この不安定性は生じない\cite[5.1 節]{krstic1995}.
+
+よって, 状態の有界性を保証するために考案されたのが ISS-Controller である.
+
+\section{入力状態安定性と ISS-clf}
+\subsection{問題設定}
+次の一般化された非線形システムを考える.
+\begin{align}
+  \dot{x} &= f(x) + F(x)\theta + g(x)u \label{eq:plant}
+\end{align}
+$x \in \R^n$, $u \in \R$ であり, $\theta \in \R^p$ は未知の定数パラメータ, $f, F, g$ は滑らかで $f(0) = 0$, $F(0) = 0$ とする. 目標は, 正定対称行列 $\Gamma$ と, 次の形の動的コントローラ
+\begin{align}
+  u &= \alpha(x, \hth), &
+  \dot{\hth} &= \Gamma\tau(x, \hth, \eta), &
+  \dot{\eta} &= H(x, \hth, \eta) \label{eq:dynamic-controller}
+\end{align}
+によって, すべての $\theta \in \R^p$ に対して $(x(t), \hth(t), \eta(t))$ の大域的な有界性と, $t \to \infty$ で $x(t) \to 0$ を保証することである. ここで, $\alpha$ は $(\R^n \setminus \{0\}) \times \R^p$ で連続で $\alpha(0, \hth) \equiv 0$ を満たし, $\tau, H$ は連続とする. $\dot{\hth}$ と $\dot{\eta}$ の式が同定器にあたる.
+
+制御則 $u = \alpha(x, \hth)$ を代入すると, システムは
+\begin{align}
+  \dot{x} &= f(x) + F(x)\hth + g(x)\alpha(x, \hth) + F(x)\tth \label{eq:plant-loop}
+\end{align}
+と書ける. ここで, 推定誤差 $\tth$ を外乱入力とみなす. また, 推定値 $\hth(t)$ は時変であるため, $\dot{\hth}$ も外乱入力とみなす. 以下ではこれらをまとめて
+\begin{align}
+  d &= \begin{bmatrix} \tth \\ \dot{\hth} \end{bmatrix}
+\end{align}
+と書く. コントローラの設計目標は, 次の入力状態安定性 (input-to-state stability, ISS)\cite[5.2 節]{krstic1995}を満たすことである.
+\begin{align}
+  |x(t)| &\le \beta(|x(0)|, t) + \gamma\left(\sup_{0 \le \tau \le t}|d(\tau)|\right) \label{eq:iss}
+\end{align}
+$\beta$ はクラス $\mathcal{KL}$ 関数, $\gamma$ はクラス $\mathcal{K}$ 関数である. この性質により, $\tth, \dot{\hth} \in \mathcal{L}_\infty$ ならば $x \in \mathcal{L}_\infty$ である.
+
+\subsection{ISS-リアプノフ関数と ISS-clf}
+ISS 性\eqref{eq:iss}に対応する ISS-リアプノフ関数を次のように定義する.
+
+\begin{definition}[ISS-リアプノフ関数]
+滑らかな関数 $V(x, \hth)$ は各 $\hth$ について $x$ に関して正定かつ放射状に非有界であるとする. あるクラス $\mathcal{K}_\infty$ 関数 $\rho$ が存在して, すべての $x \ne 0$ と $\hth, \tth, \dot{\hth} \in \R^p$ に対して
+\begin{gather}
+  |x| \ge \rho(|d|) \notag\\
+  \Downarrow \label{eq:iss-lf}\\
+  \frac{\partial V}{\partial x}\left[f(x) + F(x)\hth + g(x)\alpha(x, \hth)\right]
+  + \frac{\partial V}{\partial x}F(x)\tth + \frac{\partial V}{\partial \hth}\dot{\hth} < 0 \notag
+\end{gather}
+が成り立つとき, $V$ を ISS-リアプノフ関数という. また, このような三つ組 $(\alpha, V, \rho)$ が存在するとき, システム\eqref{eq:plant}は $(\tth, \dot{\hth})$ に関して入力状態安定化可能であるという.
+\end{definition}
+
+ISS-リアプノフ関数の存在は, ISS 性\eqref{eq:iss}の必要十分条件であることが知られている\cite[5.2 節]{krstic1995}.
+
+次に, ISS-clf を定義する.
+
+\begin{definition}[ISS-clf {\cite[定義 5.1]{krstic1995}}]
+滑らかな関数 $V(x, \hth)$ は各 $\hth$ について $x$ に関して正定かつ放射状に非有界であるとする. あるクラス $\mathcal{K}_\infty$ 関数 $\rho$ が存在して, すべての $x \ne 0$ と $\hth, \tth, \dot{\hth} \in \R^p$ に対して
+\begin{gather}
+  |x| \ge \rho(|d|) \notag\\
+  \Downarrow \label{eq:iss-clf}\\
+  \inf_{u \in \R}\left\{\frac{\partial V}{\partial x}\left[f(x) + F(x)\hth + g(x)u\right]
+  + \frac{\partial V}{\partial x}F(x)\tth + \frac{\partial V}{\partial \hth}\dot{\hth}\right\} < 0 \notag
+\end{gather}
+が成り立つとき, $V$ を ISS 制御リアプノフ関数 (ISS-control Lyapunov function, ISS-clf) という.
+\end{definition}
+
+\begin{lemma}[入力状態安定化 {\cite[補題 5.2]{krstic1995}}]\label{lem:stabilization}
+システム\eqref{eq:plant}が $(\tth, \dot{\hth})$ に関して入力状態安定化可能であるための必要十分条件は, ISS-clf が存在することである.
+\end{lemma}
+
+\begin{proof}
+(必要性) 条件\eqref{eq:iss-lf}を満たす $u = \alpha(x, \hth)$ があれば, 式\eqref{eq:iss-clf}の下限も負になる.
+
+(十分性) ISS-clf $V$ から制御則を具体的に構成する. 記号を
+\begin{align}
+  b &= \frac{\partial V}{\partial x}g, &
+  L &= \begin{bmatrix} \dfrac{\partial V}{\partial x}F & \dfrac{\partial V}{\partial \hth} \end{bmatrix}, &
+  \omega &= \frac{\partial V}{\partial x}\left[f + F\hth\right] + |L|\rho^{-1}(|x|)
+\end{align}
+と定め, Sontag の公式\cite{sontag1989universal}に基づく制御則
+\begin{align}
+  \alpha(x, \hth) &=
+  \begin{cases}
+    -\dfrac{\omega + \sqrt{\omega^2 + b^4}}{b}, & b \ne 0,\\[2ex]
+    0, & b = 0
+  \end{cases} \label{eq:sontag}
+\end{align}
+を考える.
+
+まず, $x \ne 0$ かつ $b = 0$ ならば $\omega < 0$ であることを示す. $L \ne 0$ のとき, 外乱として $d = \rho^{-1}(|x|)L^\top/|L|$ を選ぶと $\rho(|d|) = |x|$ であるから, 条件\eqref{eq:iss-clf}の前提が満たされる. $b = 0$ では下限の中身は $u$ によらないので,
+\begin{align}
+  0 > \frac{\partial V}{\partial x}\left[f + F\hth\right] + Ld
+  = \frac{\partial V}{\partial x}\left[f + F\hth\right] + |L|\rho^{-1}(|x|) = \omega
+\end{align}
+となる. $L = 0$ のときは $d = 0$ とすればよい. Sontag の公式は, この性質があれば $(\omega, b)$ の滑らかな関数になることが知られており, 制御則\eqref{eq:sontag}は $x \ne 0$ で連続である.
+
+次に, $V$ の時間微分は, $b \ne 0$ のとき制御則\eqref{eq:sontag}の代入により, $b = 0$ のとき $\omega = -\sqrt{\omega^2}$ により, いずれも
+\begin{align}
+  \dot{V} &= \left(\omega - |L|\rho^{-1}(|x|)\right) + b\alpha + Ld \notag\\
+  &= -|L|\rho^{-1}(|x|) + Ld - \sqrt{\omega^2 + b^4} \notag\\
+  &\le -|L|\left(\rho^{-1}(|x|) - |d|\right) - \sqrt{\omega^2 + b^4}
+\end{align}
+となる. $|x| \ge \rho(|d|)$ のとき第 1 項は $0$ 以下である. また, $b = 0$ ならば $\omega < 0$ なので, $x \ne 0$ で $\sqrt{\omega^2 + b^4} > 0$ である. よって $\dot{V} < 0$ となり, $V$ は ISS-リアプノフ関数である.
+\end{proof}
+
+この補題は, ISS-clf が得られれば, $\tth, \dot{\hth} \in \mathcal{L}_\infty$ のとき $x \in \mathcal{L}_\infty$ を保証する制御則を設計できることを示している.
+
+次に, $t \to \infty$ で $x(t) \to 0$ となるための十分条件を与える. ISS 性\eqref{eq:iss}より, $\tth$ と $\dot{\hth}$ がともに $0$ に収束することは十分条件の 1 つである. しかし, 一般に同定器は $\tth$ が $0$ に収束することを保証できない. そこで, 次の補題ではこれより緩い条件を与える\cite[5.2 節]{krstic1995}.
+
+\begin{lemma}[レギュレーション {\cite[補題 5.3]{krstic1995}}]\label{lem:regulation}
+制御則 $u = \alpha(x, \hth)$ によって, システム\eqref{eq:plant}は $(\tth, \dot{\hth})$ に関して ISS であるとする. $x \in \mathcal{L}_\infty$ であり, $t \to \infty$ で $F(x(t))\tth(t)$ と $\dot{\hth}(t)$ が $0$ に収束するならば, $\displaystyle\lim_{t \to \infty}x(t) = 0$ である.
+\end{lemma}
+
+証明は文献\cite{krstic1995}を参照されたい.
+
+\subsection{ISS-clf の構成}
+補題\ref{lem:stabilization}, \ref{lem:regulation}より, 主な課題は与えられたシステムに対して ISS-clf を見つけることである. まず, 1 次系
+\begin{align}
+  \dot{x} &= f(x) + F(x)\theta + g(x)u, \quad x \in \R \label{eq:first-order}
+\end{align}
+では, すべての $x$ に対して $g(x) \ne 0$ ならば, $V = x^2$ が ISS-clf になる. 実際, 制御則
+\begin{align}
+  u &= \frac{1}{g(x)}\left(-f(x) - F(x)\hth - x - |F(x)|x\right) \label{eq:first-order-law}
+\end{align}
+を用いると,
+\begin{align}
+  \dot{V} &= -2x^2 - 2|F(x)|x^2 + 2xF(x)\tth \notag\\
+  &\le -2x^2 - 2|x||F(x)|\left(|x| - |\tth|\right) \notag\\
+  &\le -2x^2 \qquad (|x| \ge |\tth| \text{ のとき})
+\end{align}
+となり, このシステムは $(\tth, \dot{\hth})$ に関して ISS である. なお, 制御則を滑らかにしたい場合は $|F(x)|$ を $\sqrt{F(x)F(x)^\top + 1}$ で置き換えればよい.
+
+高次のシステムに対しては, 初期システムの ISS-clf が既知であるとして, 積分器を追加したシステムの ISS-clf をバックステッピングによって構成する.
+
+\begin{lemma}[ISS バックステッピング {\cite[補題 5.4]{krstic1995}}]\label{lem:backstepping}
+システム\eqref{eq:plant}が $\alpha \in C^1$ によって $(\tth, \dot{\hth})$ に関して入力状態安定化可能であり, $\hth$ が有界であるとする. このとき, 積分器を追加したシステム
+\begin{align}
+  \dot{x} &= f(x) + F(x)\theta + g(x)\xi, &
+  \dot{\xi} &= u \label{eq:augmented}
+\end{align}
+も $(\tth, \dot{\hth})$ に関して入力状態安定化可能である.
+\end{lemma}
+
+\begin{proof}[証明の概略]
+仮定と $\hth$ の有界性から, クラス $\mathcal{K}_\infty$ 関数 $\mu$ とクラス $\mathcal{K}$ 関数 $\pi$ を用いて, 元のシステムの $V$ について $\dot{V} \le -\mu(|x|) + \pi(|d|)$ とできる\cite{krstic1995}. ここで
+\begin{align}
+  V_1(x, \xi, \hth) &= V(x, \hth) + \frac{1}{2}\left(\xi - \alpha(x, \hth)\right)^2 \label{eq:v1}
+\end{align}
+とし, 制御則を
+\begin{align}
+  u = \alpha_1(x, \xi, \hth) ={}& -\frac{\partial V}{\partial x}g - (\xi - \alpha)
+  + \frac{\partial \alpha}{\partial x}\left(f + F\hth + g\xi\right) \notag\\
+  & - \left|\begin{bmatrix} \dfrac{\partial \alpha}{\partial x}F & \dfrac{\partial \alpha}{\partial \hth} \end{bmatrix}\right|^2(\xi - \alpha) \label{eq:backstepping-law}
+\end{align}
+と選ぶ. $\dot{V}_1$ に残る外乱の項を平方完成すると,
+\begin{align}
+  \dot{V}_1 &\le -\mu(|x|) - (\xi - \alpha)^2 + \pi(|d|) + \frac{1}{4}|d|^2
+\end{align}
+が得られる. $\alpha(0, \hth) = 0$ と $\hth$ の有界性より, あるクラス $\mathcal{K}_\infty$ 関数 $\mu_2$ とクラス $\mathcal{K}$ 関数 $\pi_1(r) = \pi(r) + \frac{1}{4}r^2$ を用いて $\dot{V}_1 \le -\mu_2(|(x, \xi)|) + \pi_1(|d|)$ と書ける. よって, $\rho = \mu_2^{-1} \circ 2\pi_1$ とすれば, $V_1$ は ISS-リアプノフ関数である.
+\end{proof}
+
+積分器の代わりに, 未知パラメータを含む式を追加した場合にも, 同様の結果が得られる.
+
+\begin{corollary}[{\cite[系 5.5]{krstic1995}}]\label{cor:general}
+補題\ref{lem:backstepping}の仮定のもとで, 式\eqref{eq:v1}の $V_1$ はシステム
+\begin{align}
+  \dot{x} &= f(x) + F(x)\theta + g(x)\xi, &
+  \dot{\xi} &= u + F_1(x, \xi)\theta
+\end{align}
+の ISS-clf である. 制御則は, 式\eqref{eq:backstepping-law}の $\alpha_1$ に $-F_1\hth - |F_1|^2(\xi - \alpha)$ を加えたものである.
+\end{corollary}
+
+この系を繰り返し適用することで, 高次のシステムに対する ISS-clf と制御則が得られる. 次節では, その具体的な設計手順を示す.
+
+\section{ISS-Controller の設計}
+\subsection{対象システムと非線形ダンピング}
+次のパラメトリック strict-feedback 系を考える\cite{krstic1995}.
+\begin{align}
+\begin{aligned}
+  \dot{x}_i &= x_{i+1} + \varphi_i(x_1, \dots, x_i)^\top\theta, \quad i = 1, \dots, n-1, \\
+  \dot{x}_n &= \beta(x)u + \varphi_n(x)^\top\theta
+\end{aligned} \label{eq:strict-feedback}
+\end{align}
+$\theta \in \R^p$ は未知の定数パラメータ, $\beta$ と $\varphi_i$ は滑らかで, すべての $x$ に対して $\beta(x) \ne 0$ とする. 制御目的は, 出力 $y = x_1$ を目標信号 $y_{\mathrm{r}}$ に漸近的に追従させることである. $y_{\mathrm{r}}$ とその $n$ 階までの導関数は既知で有界, 区分的に連続とする.
+
+コントローラの設計には, 次の補題を用いる.
+
+\begin{lemma}[非線形ダンピング {\cite[補題 5.6]{krstic1995}}]\label{lem:damping}
+システム
+\begin{align}
+  \dot{x} &= f(x, t) + g(x, t)\left[u + p(x, t)^\top d(t)\right] \label{eq:damping-plant}
+\end{align}
+に対し, 制御則 $u = \alpha(x, t)$ は, $d = 0$ のとき $\dot{V} \le -U(x, t)$ を保証するとする. ここで $V, U$ は $x$ に関して正定かつ放射状に非有界で, $V$ は $t$ によらない $x$ の正定関数で上から抑えられ, $f, g, p, \alpha$ は $x$ について連続微分可能, $t$ について区分的に連続かつ有界, $d$ は区分的に連続とする. このとき, 制御則
+\begin{align}
+  u &= \alpha(x, t) - \lambda|p(x, t)|^2\frac{\partial V}{\partial x}g(x, t), \quad \lambda > 0 \label{eq:damping-law}
+\end{align}
+は次を保証する.
+\begin{enumerate}
+  \item $d \in \mathcal{L}_\infty$ であるか, または $d \in \mathcal{L}_2$ かつ $U \ge cV$ ($c > 0$) ならば, $x \in \mathcal{L}_\infty$ である.
+  \item $d \in \mathcal{L}_2 \cap \mathcal{L}_\infty$ かつ $U \ge c|x|^2$ ($c > 0$) ならば, $\displaystyle\lim_{t \to \infty}x(t) = 0$ である.
+\end{enumerate}
+\end{lemma}
+
+証明では次の不等式を用いる. $q = \frac{\partial V}{\partial x}g$ とおくと,
+\begin{align}
+  \dot{V} &\le -U - \lambda|p|^2q^2 + q\,p^\top d
+  = -U - \lambda\left|pq - \frac{1}{2\lambda}d\right|^2 + \frac{1}{4\lambda}|d|^2
+  \le -U + \frac{1}{4\lambda}|d|^2 \label{eq:completion}
+\end{align}
+となる. 上記 1, 2 の証明は文献\cite{krstic1995}を参照されたい.
+
+\subsection{2 次系の例}
+一般の設計手順の前に, 補題\ref{lem:damping}の使い方を次の 2 次系で示す\cite[例 5.7]{krstic1995}.
+\begin{align}
+  \dot{x}_1 &= x_2 + \varphi(x_1)^\top\theta, &
+  \dot{x}_2 &= u \label{eq:second-order}
+\end{align}
+
+まず, $x_2$ を仮想的な入力とみなし, 補題\ref{lem:damping}に従って
+\begin{align}
+  \alpha_1(x_1, \hth) &= -c_1x_1 - \varphi^\top\hth - \kappa_1|\varphi|^2x_1, \quad c_1, \kappa_1 > 0
+\end{align}
+と設計する. $z_1 = x_1$, $z_2 = x_2 - \alpha_1$ とおくと, $V_1 = \frac{1}{2}z_1^2$ に対して
+\begin{align}
+  \dot{z}_1 &= -c_1z_1 - \kappa_1|\varphi|^2z_1 + \varphi^\top\tth + z_2, &
+  \dot{V}_1 &\le -c_1z_1^2 + \frac{1}{4\kappa_1}|\tth|^2 + z_1z_2
+\end{align}
+となる.
+
+次に, $z_2$ の時間微分は
+\begin{align}
+  \dot{z}_2 &= u - \frac{\partial \alpha_1}{\partial x_1}\left(x_2 + \varphi^\top\theta\right) - \frac{\partial \alpha_1}{\partial \hth}\dot{\hth}
+\end{align}
+である. 補題\ref{lem:damping}に従い, 制御則を
+\begin{align}
+  u ={}& -z_1 - c_2z_2 - \kappa_2\left|\frac{\partial \alpha_1}{\partial x_1}\varphi\right|^2z_2
+  - g_2\left|\frac{\partial \alpha_1}{\partial \hth}^{\!\top}\right|^2z_2
+  + \frac{\partial \alpha_1}{\partial x_1}\left(x_2 + \varphi^\top\hth\right) \label{eq:second-order-law}
+\end{align}
+と設計する ($c_2, \kappa_2, g_2 > 0$). $V_2 = V_1 + \frac{1}{2}z_2^2$ の時間微分は, 平方完成により
+\begin{align}
+  \dot{V}_2 &\le -c_1z_1^2 - c_2z_2^2
+  + \left(\frac{1}{4\kappa_1} + \frac{1}{4\kappa_2}\right)|\tth|^2 + \frac{1}{4g_2}|\dot{\hth}|^2
+\end{align}
+となる. よって, $\tth, \dot{\hth} \in \mathcal{L}_\infty$ ならば $z \in \mathcal{L}_\infty$ である.
+
+\subsection{一般の設計手順}
+パラメトリック strict-feedback 系\eqref{eq:strict-feedback}に対する再帰的な設計手順を表\ref{tab:controller}に示す. ただし $z_0 = 0$, $\alpha_0 = 0$ とし, $\bar{x}_i = (x_1, \dots, x_i)$, $\bar{y}_{\mathrm{r}}^{(i)} = (y_{\mathrm{r}}, \dot{y}_{\mathrm{r}}, \dots, y_{\mathrm{r}}^{(i)})$ とする.
+
+\begin{table}[htbp]
+  \centering
+  \caption{ISS-Controller ($i = 1, \dots, n$, $c_i, \kappa_i, g_i > 0$)\cite[表 5.1]{krstic1995}}
+  \label{tab:controller}
+  \fbox{\begin{minipage}{0.94\linewidth}
+  \begin{align}
+    z_i &= x_i - y_{\mathrm{r}}^{(i-1)} - \alpha_{i-1} \label{eq:z}\\
+    \alpha_i(\bar{x}_i, \hth, \bar{y}_{\mathrm{r}}^{(i-1)}) &= -z_{i-1} - c_iz_i - w_i^\top\hth - s_iz_i \notag\\
+    &\quad + \sum_{k=1}^{i-1}\left(\frac{\partial \alpha_{i-1}}{\partial x_k}x_{k+1}
+    + \frac{\partial \alpha_{i-1}}{\partial y_{\mathrm{r}}^{(k-1)}}y_{\mathrm{r}}^{(k)}\right) \label{eq:alpha}\\
+    w_i(\bar{x}_i, \hth, \bar{y}_{\mathrm{r}}^{(i-2)}) &= \varphi_i - \sum_{k=1}^{i-1}\frac{\partial \alpha_{i-1}}{\partial x_k}\varphi_k \label{eq:w}\\
+    s_i(\bar{x}_i, \hth, \bar{y}_{\mathrm{r}}^{(i-2)}) &= \kappa_i|w_i|^2 + g_i\left|\frac{\partial \alpha_{i-1}}{\partial \hth}^{\!\top}\right|^2 \label{eq:s}\\
+    u &= \frac{1}{\beta(x)}\left[\alpha_n(x, \hth, \bar{y}_{\mathrm{r}}^{(n-1)}) + y_{\mathrm{r}}^{(n)}\right] \label{eq:u}
+  \end{align}
+  \end{minipage}}
+\end{table}
+
+この設計では, 非線形ダンピングの項 $-s_iz_i$ によって安定化を達成する.
+
+この制御則をシステム\eqref{eq:strict-feedback}に適用すると, $i = 1, \dots, n$ に対して ($z_{n+1} = 0$ として)
+\begin{align}
+  \dot{z}_i &= -z_{i-1} - (c_i + s_i)z_i + z_{i+1} + w_i^\top\tth - \frac{\partial \alpha_{i-1}}{\partial \hth}\dot{\hth}
+\end{align}
+となる. ベクトルでまとめると, 誤差システムは
+\begin{align}
+  \dot{z} &= A_z(z, \hth, t)z + W(z, \hth, t)^\top\tth + Q(z, \hth, t)^\top\dot{\hth} \label{eq:error-system}
+\end{align}
+\begin{align}
+  A_z &= \begin{bmatrix}
+    -c_1 - s_1 & 1 & & \\
+    -1 & -c_2 - s_2 & \ddots & \\
+    & \ddots & \ddots & 1 \\
+    & & -1 & -c_n - s_n
+  \end{bmatrix}, &
+  W^\top &= \begin{bmatrix} w_1^\top \\[1ex] w_2^\top \\ \vdots \\ w_n^\top \end{bmatrix}, &
+  Q^\top &= \begin{bmatrix} 0 \\[1ex] -\frac{\partial \alpha_1}{\partial \hth} \\ \vdots \\[1ex] -\frac{\partial \alpha_{n-1}}{\partial \hth} \end{bmatrix}
+\end{align}
+と書ける. 第 1 成分 $z_1 = y - y_{\mathrm{r}}$ は追従誤差である.
+
+\subsection{ISS-Controller の性質}
+次の定数を定める.
+\begin{align}
+  c_0 &= \min_{1 \le i \le n}c_i, &
+  \kappa_0 &= \left(\sum_{i=1}^{n}\frac{1}{\kappa_i}\right)^{-1}, &
+  g_0 &= \left(\sum_{i=1}^{n}\frac{1}{g_i}\right)^{-1}
+\end{align}
+
+\begin{lemma}[{\cite[補題 5.8]{krstic1995}}]\label{lem:iss}
+誤差システム\eqref{eq:error-system}について, 次が成り立つ. ノルムは解の存在区間 $[0, t_f)$ 上でとる.
+\begin{enumerate}
+  \item[(i)] $\tth, \dot{\hth} \in \mathcal{L}_\infty$ ならば $z, x \in \mathcal{L}_\infty$ であり,
+  \begin{align}
+    |z(t)| &\le \frac{1}{2\sqrt{c_0}}\left(\frac{1}{\kappa_0}\|\tth\|_\infty^2 + \frac{1}{g_0}\|\dot{\hth}\|_\infty^2\right)^{1/2} + |z(0)|e^{-c_0t}. \label{eq:bound-inf}
+  \end{align}
+  \item[(ii)] $\tth \in \mathcal{L}_\infty$, $\dot{\hth} \in \mathcal{L}_2$ ならば $z, x \in \mathcal{L}_\infty$ であり,
+  \begin{align}
+    |z(t)| &\le \left(\frac{1}{4c_0\kappa_0}\|\tth\|_\infty^2 + \frac{1}{2g_0}\|\dot{\hth}\|_2^2\right)^{1/2} + |z(0)|e^{-c_0t}. \label{eq:bound-l2}
+  \end{align}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+誤差システム\eqref{eq:error-system}に沿って $\frac{1}{2}|z|^2$ を微分し, 各 $i$ について平方完成すると
+\begin{align}
+  \frac{d}{dt}\left(\frac{1}{2}|z|^2\right)
+  &= -\sum_{i=1}^{n}(c_i + s_i)z_i^2 + \sum_{i=1}^{n}z_i\left(w_i^\top\tth - \frac{\partial \alpha_{i-1}}{\partial \hth}\dot{\hth}\right) \notag\\
+  &\le -c_0|z|^2 + \frac{1}{4}\left(\frac{1}{\kappa_0}|\tth|^2 + \frac{1}{g_0}|\dot{\hth}|^2\right) \label{eq:z-dissipation}
+\end{align}
+となる. これに文献\cite{krstic1995}の補題 C.5 を適用すると, (i) では
+\begin{align}
+  |z(t)|^2 &\le |z(0)|^2e^{-2c_0t} + \frac{1}{4c_0}\left(\frac{1}{\kappa_0}\|\tth\|_\infty^2 + \frac{1}{g_0}\|\dot{\hth}\|_\infty^2\right),
+\end{align}
+(ii) では
+\begin{align}
+  |z(t)|^2 &\le |z(0)|^2e^{-2c_0t} + \frac{1}{4c_0\kappa_0}\|\tth\|_\infty^2 + \frac{1}{2g_0}\|\dot{\hth}\|_2^2
+\end{align}
+が得られる. よって $z \in \mathcal{L}_\infty$ であり, 式\eqref{eq:bound-inf}, \eqref{eq:bound-l2}が成り立つ. $z$ から $x$ への変換は $z$ と $\hth$ について滑らかで $t$ について有界であり, $z, \hth \in \mathcal{L}_\infty$ なので, $x \in \mathcal{L}_\infty$ である.
+\end{proof}
+
+補題\ref{lem:iss}より, 適応を止めた場合 ($\dot{\hth} = 0$) にも有界性が成り立つ.
+
+\begin{corollary}[適応なしでの有界性 {\cite[系 5.9]{krstic1995}}]\label{cor:no-adaptation}
+$\theta(t)$ が区分的に連続かつ有界で, $\hth$ が定数ならば, $z, x \in \mathcal{L}_\infty$ であり,
+\begin{align}
+  |z(t)| &\le \frac{1}{2\sqrt{c_0\kappa_0}}\sup_{\tau \ge 0}|\theta(\tau) - \hth| + |z(0)|e^{-c_0t}. \label{eq:bound-no-adaptation}
+\end{align}
+\end{corollary}
+
+これは, $\dot{\hth} = 0$ であり, 式\eqref{eq:z-dissipation}が $\tth(t) = \theta(t) - \hth$ に対して成り立つことによる. したがって, コントローラのみで有界性が保証され, 適応の役割は追従を達成することである\cite[5.3 節]{krstic1995}.
+
+\section{シミュレーション}
+MATLAB によるシミュレーションで, これまでの議論を確かめる. コードは \path{simulation/} フォルダの \path{iss_controller_simulation.m} である.
+
+\subsection{有限時間発散の確認}\label{sec:sim-escape}
+システム\eqref{eq:scalar}で $\varphi(x) = x^2$, $\theta = 3$, $x(0) = 1$, $\hth(0) = 0$ とする. $x(0)\tth(0) = 3 > 2$ であるから, 発散の条件を満たす. 確実性等価コントローラ\eqref{eq:ce}と, 非線形ダンピングを加えた ISS-Controller
+\begin{align}
+  u &= -x - \varphi(x)\hth - \kappa\varphi(x)^2x, \quad \kappa = 1
+\end{align}
+を比較する. 同定器には, 式\eqref{eq:chi}, \eqref{eq:update}と, 式\eqref{eq:xi}を
+\begin{align}
+  \dot{\xi} &= -\xi + x + u, \quad \xi(0) = x(0) \label{eq:xi-general}
+\end{align}
+に置き換えたものを用いる. 確実性等価コントローラ\eqref{eq:ce}を用いるとき, 式\eqref{eq:xi-general}は式\eqref{eq:xi}に一致する. どちらのコントローラを用いても $x - \chi\hth - \xi = \chi\tth$ となり, 推定誤差は式\eqref{eq:tth}に従う.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{simulation/scalar_escape.pdf}
+  \caption{1 次系の応答. 左: 確実性等価 (CE) コントローラと ISS-Controller の比較. 左図の破線は解析解\eqref{eq:solution}. 右: ISS-Controller を用いたときの状態 $x$ と推定誤差 $\tth$. 左図と右図の一点鎖線は同じ $x(t)$ である.}
+  \label{fig:escape}
+\end{figure}
+
+結果を図\ref{fig:escape}に示す. 解析解\eqref{eq:solution}の発散時刻は, 式\eqref{eq:escape}より $\frac{1}{2}\ln 3 \approx 0.549$ である. 実際の同定器を用いた場合は発散した. 一方, 同じ同定器を用いた ISS-Controller では, 状態は発散せず, 目標値 $0$ に収束していくことがわかる.
+
+\subsection{2 次系の追従制御}
+次に, 2 次系\eqref{eq:second-order}で $\varphi(x_1) = x_1^2$, $\theta = 1$, $y_{\mathrm{r}} = \sin t$ とし, 表\ref{tab:controller}の ISS-Controller を適用する. $c_1 = c_2 = 1$, $\kappa_1 = \kappa_2 = 1$, $g_2 = 1$, $x(0) = (0, 1)$, $\hth(0) = 0$ とする. 同定器は, 式\eqref{eq:xi}を $\dot{\xi} = -\xi + x_1 + x_2$, $\xi(0) = x_1(0)$ に置き換えたものを用いる. このとき $x_1 - \chi\hth - \xi = \chi\tth$ となり, 推定誤差は式\eqref{eq:tth}に従う. したがって $\tth, \dot{\hth} \in \mathcal{L}_\infty$ であり, 補題\ref{lem:iss}(i) より $z, x \in \mathcal{L}_\infty$ である.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{simulation/second_order_tracking.pdf}
+  \caption{2 次系の応答. 左: 追従誤差 $z_1$. 右: パラメータの推定値 $\hth$ と真値 $\theta$.}
+  \label{fig:tracking}
+\end{figure}
+
+結果を図\ref{fig:tracking}に示す. $\hth$ は真値に近づき, 追従誤差は $0$ に近づいている. $|z_1|$ の最大値は $0.399$, $t \ge 30$ での最大値は $5.7 \times 10^{-4}$ であった.
+
+\FloatBarrier
+\section{おわりに}
+本記事では, ISS-Controller の背景と設計について述べた. 増大が線形で抑えられない非線形性をもつシステムでは, 確実性等価コントローラと標準的な同定器を組み合わせると, 状態が有限時間で発散することがある. ISS-Controller は, $\tth$ と $\dot{\hth}$ を外乱入力とみなし, 非線形ダンピングを用いて, これらが有界であるときの状態の有界性を保証する. シミュレーションでは, 確実性等価コントローラで状態が発散する条件でも, ISS-Controller では状態が有界であることを確認した.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+% 最後のページにライセンスを書く（PDF は単体で出回るため）
+\section*{License}
+{\footnotesize\noindent
+\copyright\ 2027 Satoru YABUSHITA.
+This work is licensed under CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/}).
+Simulation code and results are licensed under the MIT License.\par}
+\end{document}

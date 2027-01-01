@@ -49,7 +49,7 @@ bin/rails papers:build   # public/papers/<slug>.pdf を作る（開発環境で�
 - 記事の本文・PDF・図は CC BY 4.0（`LICENSE-CC-BY-4.0`）。
 - MATLAB のシミュレーションのコードと結果は MIT（`LICENSE`）。MIT にしたいものは必ず `simulation/` に置き、
   そこにある図を `\includegraphics{simulation/...}` で PDF に載せる。
-- PDF の 1 ページ目の脚注にライセンスを書いておく（テンプレートの `main.tex` を参照）。PDF は単体で出回るため。
+- PDF の最後のページ（参考文献の後）にライセンスを書いておく（テンプレートの `main.tex` を参照）。PDF は単体で出回るため。
 - 他人の著作物は「引用」の範囲にとどめ、出典を明示する。図は自分で描き直す。
 
 ## ローカルで確認
